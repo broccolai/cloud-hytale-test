@@ -1,0 +1,16 @@
+{
+  "Group": "Incendo",
+  "Name": "CloudHytaleTestPlugin",
+  "Version": "1.0.0",
+  "Description": "hytale cloud",
+  "Authors": [
+    {
+      "Name": "broccoli"
+    }
+  ],
+  "Main": "org.incendo.cloud.hytale.CloudHytaleTestPlugin",
+  "ServerVersion": "*",
+  "Dependencies": {},
+  "OptionalDependencies": {},
+  "DisabledByDefault": false
+}
