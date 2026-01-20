@@ -1,0 +1,5 @@
+[versions]
+checkstyle = "10.12.5"
+
+[libraries]
+stylecheck = "ca.stellardrift:stylecheck:0.2.1"

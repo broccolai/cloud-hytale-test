@@ -4,43 +4,58 @@ import com.hypixel.hytale.server.core.command.system.AbstractCommand;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.command.system.CommandRegistration;
 import com.hypixel.hytale.server.core.command.system.CommandRegistry;
+import com.hypixel.hytale.server.core.plugin.PluginBase;
+import java.util.concurrent.CompletableFuture;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.internal.CommandRegistrationHandler;
 
-import java.util.concurrent.CompletableFuture;
+final class HytaleCommandRegistrationHandler<C> implements CommandRegistrationHandler<C> {
 
-public class HytaleCommandRegistrationHandler<C> implements CommandRegistrationHandler<C> {
-
+    private final PluginBase owner;
+    private final CommandRegistry commandRegistry;
     private HytaleCommandManager<C> commandManager = null;
-    private CommandRegistry commandRegistry = null;
 
-    public void initialize(HytaleCommandManager<C> commandManager, @NonNull CommandRegistry commandRegistry) {
+    HytaleCommandRegistrationHandler(final PluginBase owner) {
+        this.owner = owner;
+        this.commandRegistry = owner.getCommandRegistry();
+    }
+
+    public void initialize(final HytaleCommandManager<C> commandManager) {
         this.commandManager = commandManager;
-        this.commandRegistry = commandRegistry;
     }
 
     @Override
-    public boolean registerCommand(@NonNull Command<C> command) {
-        AbstractCommand hytaleCommand = new TestCommand(command.rootComponent().name(), command.rootComponent().description().textDescription());
-        CommandRegistration commandRegistration = commandRegistry.registerCommand(hytaleCommand);
+    public boolean registerCommand(final @NonNull Command<C> command) {
+        final AbstractCommand hytaleCommand = new TestCommand<C>(
+            this, command.rootComponent().name(), command.rootComponent().description().textDescription());
+        final CommandRegistration commandRegistration = this.commandRegistry.registerCommand(hytaleCommand);
         System.out.println(commandRegistration.isRegistered());
         return true;
     }
 
-    public class TestCommand extends AbstractCommand {
+    public static class TestCommand<C> extends AbstractCommand {
 
-        protected TestCommand(@Nullable String name, @Nullable String description) {
+        private final @NonNull HytaleCommandRegistrationHandler<C> handler;
+
+        TestCommand(
+                final @NonNull HytaleCommandRegistrationHandler<C> handler,
+                final @Nullable String name,
+                final @Nullable String description
+        ) {
             super(name, description);
-            setAllowsExtraArguments(true);
+            this.handler = handler;
+            this.setOwner(handler.owner);
+            this.setAllowsExtraArguments(true);
         }
 
+        @SuppressWarnings("unchecked")
         @Override
-        protected @Nullable CompletableFuture<Void> execute(@NonNull CommandContext commandContext) {
+        protected @Nullable CompletableFuture<Void> execute(final @NonNull CommandContext commandContext) {
             String inputString = commandContext.getInputString();
             System.out.println("inputString = " + inputString);
-            return commandManager.commandExecutor()
+            return this.handler.commandManager.commandExecutor()
                     .executeCommand((C) commandContext.sender(), inputString)
                     .thenAccept(result -> {});
         }

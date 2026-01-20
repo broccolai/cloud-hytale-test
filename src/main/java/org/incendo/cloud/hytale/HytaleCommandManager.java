@@ -1,22 +1,23 @@
 package org.incendo.cloud.hytale;
 
-import com.hypixel.hytale.server.core.command.system.CommandRegistry;
+import com.hypixel.hytale.server.core.plugin.PluginBase;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 
-public class HytaleCommandManager<C> extends CommandManager<C> {
+public final class HytaleCommandManager<C> extends CommandManager<C> {
 
-    protected HytaleCommandManager(
-            @NonNull CommandRegistry commandRegistry,
-            @NonNull ExecutionCoordinator<C> executionCoordinator
+    @SuppressWarnings("this-escape")
+    public HytaleCommandManager(
+            final @NonNull PluginBase owner,
+            final @NonNull ExecutionCoordinator<C> executionCoordinator
     ) {
-        super(executionCoordinator, new HytaleCommandRegistrationHandler<>());
-        ((HytaleCommandRegistrationHandler) this.commandRegistrationHandler()).initialize(this, commandRegistry);
+        super(executionCoordinator, new HytaleCommandRegistrationHandler<>(owner));
+        ((HytaleCommandRegistrationHandler<C>) this.commandRegistrationHandler()).initialize(this);
     }
 
     @Override
-    public boolean hasPermission(@NonNull C sender, @NonNull String permission) {
+    public boolean hasPermission(final @NonNull C sender, final @NonNull String permission) {
         return true;
     }
 }
